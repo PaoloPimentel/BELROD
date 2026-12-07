@@ -42,6 +42,10 @@ npm run diagnose
 6. Establecer `DATA_MODE=cloud` y reiniciar. La cabecera debe mostrar **Supabase + MongoDB**; el aviso de demostración desaparece. En nube no se insertan ejemplos automáticamente.
 7. Crear registros desde la interfaz y comprobarlos en ambos paneles; cerrar y abrir la aplicación para demostrar persistencia.
 
+Problemas corregidos durante la instalación: el error de autenticación 8000 de Atlas se resolvió ingresando la contraseña del usuario de base de datos `belrod_app`; el bloqueo de red se corrigió autorizando únicamente la IP actual de la laptop; la validación TLS de PostgreSQL se resolvió usando el certificado raíz oficial de Supabase. No fue necesario conceder permisos de administrador a MongoDB: `readWrite` sobre `belrod` permite el CRUD requerido. Si cambia la conexión de Internet, revisa la IP autorizada en Atlas.
+
+`npm run setup` es una utilidad de esta laptop que utiliza un perfil privado excluido de Git. En otra computadora configura `.env` con los pasos anteriores.
+
 ## Datos y relaciones
 
 | Servicio | Entidades |

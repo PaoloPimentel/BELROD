@@ -1,0 +1,22 @@
+{
+  "name": "belrod",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check public/app.js",
+    "db:init": "node --env-file=.env src/init-db.js",
+    "diagnose": "node --env-file=.env src/diagnose.js",
+    "setup": "node src/setup.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.20.0",
+    "pg": "^8.16.3"
+  }
+}

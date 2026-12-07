@@ -73,24 +73,24 @@ def hyperlink(label,url):
 
 p('BELROD','Title')
 p('Sistema de administración de joyería','Subtitle')
-p('Documento técnico de avance · Unidad 3','Subtitle')
-p('Desarrollo de Software Multiplataforma · Proyecto individual')
-p('Estudiante: Paolo Pimentel · Fecha de revisión: 6 de diciembre de 2026')
+p('Documento técnico de integración, Unidad 3','Subtitle')
+p('Desarrollo de Software Multiplataforma. Proyecto individual')
+p('Estudiante: Paolo Pimentel. Fecha de revisión: 6 de diciembre de 2026')
 h('1. Descripción y problema')
 p('BELROD reúne el inventario de joyas, los clientes, los proveedores, las ventas, las compras y los pedidos personalizados. Su interfaz usa vino y crema, de acuerdo con la identidad proporcionada de la marca.')
 p('El sistema atiende la dificultad de llevar por separado las existencias y los movimientos de una joyería. Una compra agrega piezas al inventario y una venta las descuenta; modificar o eliminar esas operaciones aplica el ajuste correspondiente. Los expedientes reúnen información relacionada para consultarla desde la misma pantalla.')
 h('Alcance y estado verificado')
 table(['Componente','Estado'],[
- ['Interfaz y CRUD','Implementados y probados en modo local con datos de demostración.'],
- ['MongoDB Atlas','Base belrod creada; dos colecciones creadas, todavía sin documentos.'],
- ['Supabase','Proyecto BELROD creado. Sus seis tablas funcionales y la tabla técnica se verificaron en Table Editor.'],
- ['Conexión real','Conectores instalados; falta configurar las credenciales y verificar el CRUD en nube.'],
- ['GitHub y despliegue','Repositorio privado PaoloPimentel/BELROD creado; carga del código pendiente. El despliegue público no está verificado.']
+ ['Interfaz y CRUD','Implementados y probados con las dos bases de datos reales.'],
+ ['MongoDB Atlas','Base belrod con dos colecciones y documentos registrados desde la aplicación.'],
+ ['Supabase','Proyecto BELROD con seis tablas funcionales, sus registros y una tabla técnica de sincronización.'],
+ ['Conexión real','Conexiones TLS verificadas. CRUD de altas, consultas, cambios y bajas probado en ambas bases.'],
+ ['GitHub y despliegue','Repositorio privado PaoloPimentel/BELROD. Aplicación ejecutada localmente; las dos bases están en la nube.']
 ],[2400,6960])
-p('Las capturas locales comprueban la interfaz y el comportamiento del inventario. No constituyen evidencia de almacenamiento en Supabase o MongoDB. Esta versión debe actualizarse después de las pruebas reales.','Caption')
+p('Las evidencias muestran datos ficticios registrados desde la interfaz en modo cloud. La aplicación se ejecuta localmente conforme al alcance acordado; no tiene una URL pública de despliegue.','Caption')
 
 page();h('2. Arquitectura de la aplicación')
-picture('arquitectura.png','Figura 1. Arquitectura prevista para la ejecución local con las dos bases en la nube.')
+picture('arquitectura.png','Figura 1. Arquitectura implementada: servidor local y las dos bases en la nube.')
 p('El navegador solicita datos al servidor de Node.js mediante rutas HTTP. El servidor verifica la sesión, valida los formularios y decide qué repositorio debe atender cada operación. Las credenciales permanecen en el servidor; no se incorporan a los archivos de la interfaz.')
 table(['Capa','Tecnologías y responsabilidad'],[
  ['Presentación','HTML, CSS y JavaScript; formularios, búsqueda, tablas, ventanas de edición y expedientes.'],
@@ -99,7 +99,7 @@ table(['Capa','Tecnologías y responsabilidad'],[
  ['Datos documentales','MongoDB Atlas mediante el driver oficial mongodb; documentos con arreglos de productos y pedidos de configuración variable.'],
  ['Verificación','node:test para reglas de negocio, persistencia y escrituras concurrentes; comprobación adicional desde el navegador.']
 ],[2300,7060])
-p('El modo de demostración usa un archivo JSON independiente, excluido de Git. Permite probar la aplicación sin simular que existe una conexión activa a los servicios. Para la entrega de integración debe seleccionarse DATA_MODE=cloud y verificar la persistencia en ambos paneles.')
+p('La ejecución verificada usa DATA_MODE=cloud y recupera información de los dos servicios. El modo demo utiliza un archivo JSON independiente para pruebas sin conexión; las capturas incluidas corresponden al modo cloud.')
 
 page();h('3. Diseño de Supabase')
 p('Se definieron seis tablas funcionales. Todas usan id UUID como clave primaria y creado_en TIMESTAMPTZ como fecha de creación. El archivo database/supabase.sql contiene la estructura, restricciones, índices y políticas.')
@@ -113,11 +113,11 @@ table(['Tabla','Campos principales y tipos'],[
 ],[2200,7160])
 h('Relaciones y restricciones')
 table(['Relación','Regla'],[
- ['Categoría → productos','Una categoría clasifica varios productos.'],
- ['Proveedor → productos','Un proveedor puede suministrar varias piezas.'],
- ['Cliente → ventas','Un cliente puede tener varias ventas; se admite público general.'],
- ['Venta → detalles','Una venta tiene uno o más productos; eliminarla elimina sus detalles y devuelve existencias desde la lógica de la aplicación.'],
- ['Producto → detalles','Un producto puede aparecer en varias ventas. No se elimina mientras tenga referencias.']
+ ['Categoría a productos','Una categoría clasifica varios productos.'],
+ ['Proveedor a productos','Un proveedor puede suministrar varias piezas.'],
+ ['Cliente a ventas','Un cliente puede tener varias ventas; se admite público general.'],
+ ['Venta a detalles','Una venta tiene uno o más productos; eliminarla elimina sus detalles y devuelve existencias desde la lógica de la aplicación.'],
+ ['Producto a detalles','Un producto puede aparecer en varias ventas. No se elimina mientras tenga referencias.']
 ],[3000,6360])
 p('Los precios y existencias deben ser no negativos, las cantidades positivas y los códigos de producto únicos. La tabla técnica integracion_pendientes guarda la colección, el ID y el documento pendiente de sincronizar con MongoDB; no sustituye las dos colecciones funcionales.')
 
@@ -167,37 +167,57 @@ table(['Interfaz','Operaciones disponibles'],[
  ['Pedidos personalizados','Crear, consultar, editar diseño o estado y eliminar. El cliente pertenece al catálogo SQL.']
 ],[3000,6360])
 h('Pruebas ejecutadas')
-p('El comando npm test aprobó siete pruebas: ciclo de vida de ventas y detalles; ciclo de compras; bloqueo de eliminación de compras ya consumidas; validación completa de renglones antes de descontar; rechazo de duplicados, fechas y referencias inválidas; protección de clientes con pedidos; persistencia y ocho escrituras concurrentes sin pérdida de operaciones.')
-p('Desde el navegador se registró una compra de tres anillos a $400 MXN por unidad. El total mostrado fue $1,200 MXN y las existencias cambiaron de 12 a 15 piezas. La prueba se ejecutó en demostración local, como se observa en las capturas.')
-h('Rutas de la aplicación')
-p('POST /api/login inicia sesión. GET /api/state recupera la información integrada. GET y POST /api/:entidad consultan y crean; PUT y DELETE /api/:entidad/:id actualizan y eliminan. Los detalles se administran dentro de /api/ventas para mantener el inventario coherente.')
-h('Acceso y entregas pendientes')
+p('npm test aprobó siete pruebas sobre ventas, compras, reversión de stock, referencias, validaciones y escrituras concurrentes. npm run check aprobó la sintaxis. La prueba npm run test:cloud verificó altas, consultas, cambios y bajas mediante la API conectada a Supabase y Atlas, incluidos los detalles de venta y los ajustes de inventario.')
+p('El resultado docs/cloud-verification.json confirma passed=true, cero registros temporales restantes y conservación de los registros previos. Las comprobaciones se realizaron con una instancia local conectada a la nube; no incluyen simulación de interrupciones de red ni auditoría de seguridad.')
+h('Demostración conservada')
+table(['Movimiento','Resultado verificado'],[
+ ['Inventario inicial','12 piezas del Anillo Aurora, código BL-001.'],
+ ['Compra en MongoDB','3 piezas a $400 MXN; total $1,200 MXN. Stock SQL: 15.'],
+ ['Venta en Supabase','2 piezas a $850 MXN; total $1,700 MXN. Stock final: 13.'],
+ ['Pedido personalizado','Collar de plata de 45 cm, presupuesto $1,200 MXN; estado actualizado de Pendiente a En proceso.']
+],[3000,6360])
+
+page();h('7. Aplicación conectada')
+picture('09_dashboard.jpg','Figura 2. Panel BELROD en modo Supabase + MongoDB: ventas por $1,700 MXN y 13 piezas en inventario.')
+p('Los movimientos se realizaron desde los formularios de BELROD. Los datos del panel provienen del servidor, que consulta ambas bases remotas. Los contactos de las evidencias son ficticios y utilizan el dominio example.com.')
+picture('08_integracion.jpg','Figura 3. Expediente del cliente: venta de Supabase y pedido personalizado de MongoDB en una sola ventana.')
+
+page();h('8. Evidencias de Supabase')
+picture('06_supa_producto.jpg','Figura 4. Table Editor del proyecto BELROD: seis tablas funcionales y registro BL-001, Anillo Aurora.')
+picture('10_supa_stock.jpg','Figura 5. Consulta directa en Supabase: precio $850 MXN y 13 existencias después de compra y venta.')
+p('El producto conserva las claves de su categoría y proveedor. Los seis módulos SQL tienen registros creados desde la aplicación; la venta genera automáticamente su detalle.')
+
+page();h('9. Registros SQL y persistencia')
+picture('11_supa_conteos.jpg','Figura 6. Consulta de las seis tablas funcionales en Supabase; cada tabla contiene un registro de la demostración.')
+p('Las consultas se ejecutaron directamente en el panel de Supabase después de guardar las operaciones desde BELROD. Así se comprueba que los registros se almacenaron en la base remota, además de aparecer en la interfaz.')
+h('Cómo repetir la demostración')
+p('Iniciar BELROD con iniciar-belrod.cmd y entrar con la cuenta administrativa local. Crear una categoría, un proveedor, un cliente y un producto; registrar una compra y una venta; consultar el inventario y el expediente del cliente. Abrir los paneles de Supabase y Atlas para localizar los mismos registros. Editar y eliminar únicamente registros de prueba sin relaciones pendientes.')
+p('Para repetir la comprobación automatizada, mantener la aplicación iniciada en modo cloud y ejecutar npm run test:cloud. El script crea identificadores temporales propios, verifica la lectura posterior a cada cambio y retira solo los registros que generó.')
+
+page();h('10. Compra almacenada en MongoDB Atlas')
+picture('05_atlas_compra.jpg','Figura 7. Documento real de compras_proveedores: tres piezas a $400 MXN, total $1,200 MXN y referencias UUID a Supabase.')
+p('El proveedor de esta compra es 3797d21a-d1cd-4ffa-9e1a-264f3e87b7a1. El producto es 13f7fb16-11af-4ce4-90a6-a52ff50c31a5, correspondiente al Anillo Aurora de la figura 4. El documento conserva el arreglo de productos y la observación ingresada desde la aplicación.')
+p('Al registrar esta compra, BELROD incrementó las existencias en PostgreSQL y creó el documento en MongoDB. La venta posterior descontó dos piezas; por eso el valor final SQL es 13.')
+
+page();h('11. Pedido almacenado en MongoDB Atlas')
+picture('07_atlas_pedido.jpg','Figura 8. Documento real de pedidos_personalizados: collar de plata, presupuesto $1,200 MXN y estado En proceso.')
+p('El cliente relacionado es 0ab3d142-565f-438e-a7f9-a9b1525884e3, guardado en Supabase. La aplicación usa ese UUID para reunir la venta y el pedido en el expediente de la figura 3. El cambio de estado se realizó en BELROD y se comprobó en Atlas.')
+h('Conclusión')
+p('BELROD permite administrar una joyería mediante una interfaz gráfica y realizar CRUD sobre datos SQL y NoSQL. Supabase mantiene catálogos, inventario y ventas; MongoDB almacena compras con productos anidados y pedidos personalizados. La integración se comprueba en los expedientes y en el ajuste de inventario de las compras.')
+p('La aplicación funciona localmente con ambas bases alojadas en la nube. La publicación pública del servidor queda fuera del alcance local acordado y no se presenta como realizada.')
+
+page();h('12. Ejecución, código y referencias')
 hyperlink('Aplicación local: http://127.0.0.1:3001','http://127.0.0.1:3001')
 hyperlink('Repositorio privado: https://github.com/PaoloPimentel/BELROD','https://github.com/PaoloPimentel/BELROD')
-p('La carga de código y la publicación de la aplicación aún están pendientes. La ejecución local no sustituye el requisito original de publicación en la nube.')
-p('Antes de la entrega final falta configurar ambas cadenas en .env, ejecutar diagnose, probar el CRUD en cloud y completar las evidencias de registros y persistencia en ambos paneles.')
-
-page();h('7. Evidencias de funcionamiento local')
-picture('01_compras.jpg','Figura 2. Compra local de tres piezas por $1,200 MXN. El aviso superior identifica el modo de demostración.')
-picture('02_inventario.jpg','Figura 3. El Anillo Aurora muestra 15 piezas después de registrar la compra; inicialmente tenía 12.')
-p('Estas capturas documentan operaciones reales de la aplicación local con datos ficticios. No se presentan como registros almacenados en los servicios de nube.','Caption')
-
-page();h('8. Evidencia de Atlas y cierre de integración')
-picture('03_mongodb.jpg','Figura 4. Colecciones compras_proveedores y pedidos_personalizados creadas en MongoDB Atlas. Ambas muestran cero documentos.')
-p('La creación de las colecciones se verificó en el panel de Atlas. Falta probar la escritura desde BELROD con una conexión autorizada y repetir la captura mostrando los documentos registrados desde la interfaz.')
-h('Evidencias que faltan para la entrega final')
-table(['Evidencia','Criterio de aceptación'],[
- ['Supabase','Mostrar BELROD, sus seis tablas, relaciones y registros creados desde la aplicación.'],
- ['MongoDB','Mostrar documentos de las dos colecciones con IDs relacionados con los catálogos SQL.'],
- ['CRUD en nube','Crear, consultar, editar y eliminar desde ambas fuentes; recargar y verificar la persistencia.'],
- ['Integración','Mostrar un expediente con datos de las dos bases y una compra que actualiza stock en Supabase.'],
- ['Publicación','Verificar repositorio sin secretos y URL de una aplicación ejecutándose en hosting con Node.js.']
-],[2500,6860])
+p('El repositorio privado requiere iniciar sesión con una cuenta autorizada. Para que el docente lo revise se debe conceder acceso al repositorio desde GitHub. Las contraseñas, .env y archivos de acceso local están excluidos.')
+h('Preparación en otra computadora')
+p('Instalar Node.js 22 o posterior, clonar el repositorio y ejecutar npm install. Copiar .env.example a .env solo si el archivo no existe. Completar las cadenas privadas de PostgreSQL y MongoDB; configurar DATA_MODE=cloud y SUPABASE_CA_FILE=database/certs/supabase-ca.crt. En Atlas debe autorizarse la IP de la computadora que ejecutará el servidor.')
+p('Ejecutar npm run db:init y npm run diagnose. Iniciar con npm start o iniciar-belrod.cmd. La cuenta inicial es admin; cuando no se configura ADMIN_PASSWORD, la contraseña local se genera en data/acceso-local.txt y no se publica. Reiniciar el servidor invalida las sesiones abiertas.')
 h('Referencias técnicas')
 hyperlink('Supabase. Conexión a PostgreSQL.','https://supabase.com/docs/guides/database/connecting-to-postgres')
 hyperlink('node-postgres. Conexiones TLS/SSL.','https://node-postgres.com/features/ssl')
 hyperlink('MongoDB. Driver Node.js y operaciones CRUD.','https://www.mongodb.com/docs/drivers/node/current/crud/')
-p('Las referencias respaldan los métodos de conexión y uso de los drivers. Las decisiones de diseño y los resultados de pruebas corresponden al código y la ejecución de BELROD.')
+p('Las referencias respaldan los métodos de conexión y los drivers. Las decisiones de diseño, los resultados y las evidencias corresponden a la implementación de BELROD.')
 
 styles=f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="{NS}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/><w:lang w:val="es-MX"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/><w:widowControl/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="100"/><w:keepNext/></w:pPr><w:rPr><w:sz w:val="38"/><w:color w:val="98243C"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:sz w:val="27"/><w:color w:val="65565B"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="TableText"><w:name w:val="Table Text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="30" w:line="230" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="21"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="110" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:i/><w:sz w:val="20"/><w:color w:val="65565B"/></w:rPr></w:style></w:styles>'''
 section='<w:sectPr><w:headerReference w:type="default" r:id="header"/><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1200" w:right="1440" w:bottom="1200" w:left="1440" w:header="600" w:footer="600"/></w:sectPr>'
@@ -208,7 +228,7 @@ rels+='</Relationships>'
 header=f'<w:hdr xmlns:w="{NS}"><w:p><w:pPr><w:jc w:val="right"/></w:pPr>{run("BELROD · DOCUMENTACIÓN TÉCNICA",size=18,color="98243C")}</w:p></w:hdr>'
 footer=f'<w:ftr xmlns:w="{NS}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr>{run("Página ",size=20)}<w:fldSimple w:instr="PAGE"/></w:p></w:ftr>'
 types='''<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'''
-out=ROOT/'BELROD_Documento_Tecnico.docx'
+out=ROOT/'BELROD_Reporte_Final.docx'
 with ZipFile(out,'w',ZIP_DEFLATED) as z:
  for name,content in {'[Content_Types].xml':types,'_rels/.rels':f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="doc" Type="{REL}/officeDocument" Target="word/document.xml"/></Relationships>','word/document.xml':document,'word/styles.xml':styles,'word/_rels/document.xml.rels':rels,'word/header1.xml':header,'word/footer1.xml':footer}.items():z.writestr(name,content)
  for path in media:z.write(path,'word/media/'+path.name)

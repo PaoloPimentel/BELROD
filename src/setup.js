@@ -12,13 +12,13 @@ const config=JSON.parse(await readFile(path.join(root,'data','connection-targets
 console.log('BELROD — Conexión a las bases de datos en la nube');
 console.log('Escribe las contraseñas existentes de BASE DE DATOS, no las de inicio de sesión de las páginas.');
 console.log('No se verán caracteres al escribir. No pegues contraseñas en el chat.');
-let sqlPassword=await hidden('Contraseña PostgreSQL del proyecto BELROD en Supabase: ');
-if(!sqlPassword)throw Error('No se guardó nada: falta la contraseña de Supabase.');
+let sqlPassword;
+if(!process.argv.includes('--mongo-only')){sqlPassword=await hidden('Contraseña PostgreSQL del proyecto BELROD en Supabase: ');if(!sqlPassword)throw Error('No se guardó nada: falta la contraseña de Supabase.');}
 let mongoPassword=await hidden(`Contraseña MongoDB del usuario ${config.mongoUser}: `);
 if(!mongoPassword)throw Error('No se guardó nada: falta la contraseña de MongoDB.');
-const sql=new URL(config.sqlTemplate);sql.password=sqlPassword;
-const mongo=new URL(config.mongoTemplate);mongo.password=mongoPassword;
-set('SUPABASE_DATABASE_URL',sql.toString());set('MONGODB_URI',mongo.toString());set('MONGODB_DATABASE','belrod');
+if(sqlPassword){const sql=new URL(config.sqlTemplate);sql.password=sqlPassword;set('SUPABASE_DATABASE_URL',sql.toString());}
+const mongo=new URL(config.mongoTemplate);mongo.password=mongoPassword;mongo.searchParams.set('authSource','admin');
+set('MONGODB_URI',mongo.toString());set('MONGODB_DATABASE','belrod');
 set('PORT','3001');set('DATA_MODE','cloud');set('SESSION_SECRET',randomBytes(32).toString('hex'));
 await writeFile(file,env,{mode:0o600});sqlPassword=mongoPassword='';
 console.log('Credenciales guardadas únicamente en .env (excluido de Git).');

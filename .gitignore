@@ -9,3 +9,8 @@ data/
 .doc-tools/
 docs/rendered/
 docs/*.pdf
+docs/~$*
+docs/01_compras.jpg
+docs/02_inventario.jpg
+docs/03_mongodb.jpg
+docs/BELROD_Documento_Tecnico.docx

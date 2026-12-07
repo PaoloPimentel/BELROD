@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-07T02:10:30.430Z",
+  "mode": "cloud",
+  "passed": true,
+  "checks": [
+    "CRUD de cuatro catalogos SQL: altas, lecturas y cambios persistidos",
+    "Compra MongoDB: alta y cambio actualizan stock SQL (10 -> 13 -> 15)",
+    "Venta SQL: alta y cambio de detalles ajustan inventario (15 -> 13 -> 11)",
+    "Pedido MongoDB: alta, consulta y cambio de estado persistidos",
+    "Bajas SQL y MongoDB eliminan detalles y revierten stock (11 -> 15 -> 10)",
+    "Bajas de catalogos confirmadas; todos los registros previos permanecen intactos"
+  ],
+  "remainingTemporaryRecords": 0
+}

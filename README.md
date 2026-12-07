@@ -7,9 +7,10 @@ Aplicación web individual de la Unidad 3: Integración de aplicaciones y bases 
 - Interfaz y lógica de CRUD implementadas; 7 pruebas de dominio aprobadas.
 - Conectores `pg` y `mongodb` instalados.
 - Base `belrod` creada en Atlas con `pedidos_personalizados` y `compras_proveedores`.
-- Las credenciales de nube aún no están configuradas. **La ejecución actual usa datos de demostración locales y no acredita integración real.**
+- Conexiones reales verificadas con TLS. La laptop ejecuta `DATA_MODE=cloud` y guarda en los dos servicios.
 - Proyecto BELROD creado en Supabase con las seis tablas funcionales y la tabla técnica; verificado en Table Editor.
-- Repositorio privado creado: https://github.com/PaoloPimentel/BELROD . La carga del código y el despliegue público están pendientes.
+- Repositorio privado: https://github.com/PaoloPimentel/BELROD . Aplicación alojada localmente en http://127.0.0.1:3001; las bases están en la nube. No hay un despliegue público de la aplicación.
+- CRUD real verificado mediante la API: catálogos, ventas y detalles en SQL; compras y pedidos en MongoDB. Resultado reproducible en `docs/cloud-verification.json`.
 
 ## Inicio local
 
@@ -78,7 +79,11 @@ npm run check
 npm run diagnose
 ```
 
-Las pruebas de dominio verifican creación, modificación y eliminación de compras y ventas, reversión de stock, referencias, validaciones, pedidos y escrituras concurrentes con persistencia local. Las pruebas en nube están pendientes de credenciales y deben ejecutarse antes de entregar.
+Las siete pruebas de dominio verifican creación, modificación y eliminación de compras y ventas, reversión de stock, referencias, validaciones, pedidos y escrituras concurrentes con persistencia local.
+
+Con la aplicación iniciada en modo cloud, `npm run test:cloud` prueba la API con registros temporales propios. Verifica el CRUD de todos los módulos, los detalles anidados de venta, cambios de stock entre servicios y conservación de los datos previos; elimina únicamente lo que creó y escribe `docs/cloud-verification.json`. La ejecución registrada aprobó todos los controles y dejó cero registros temporales.
+
+La demostración conservada parte de 12 anillos, registra una compra de 3 a $400 y una venta de 2 a $850: stock final 13, compra $1,200 y venta $1,700. Un pedido de collar de $1,200 aparece en estado «En proceso». Son datos ficticios creados desde la interfaz y visibles en los paneles de los dos servicios. El documento `docs/BELROD_Reporte_Final.docx` contiene las capturas.
 
 ## GitHub y publicación
 
